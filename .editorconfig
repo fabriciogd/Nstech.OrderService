@@ -39,3 +39,7 @@ dotnet_naming_rule.constants_pascal.severity = warning
 dotnet_naming_symbols.constants.applicable_kinds = field
 dotnet_naming_symbols.constants.required_modifiers = const
 dotnet_naming_style.pascal.capitalization = pascal_case
+
+# Código gerado pelo EF Core
+[**/Migrations/*.cs]
+generated_code = true

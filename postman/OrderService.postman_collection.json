@@ -1,0 +1,297 @@
+{
+  "info": {
+    "name": "Nstech OrderService",
+    "description": "Testes da API de pedidos. Suba o ambiente com `docker compose up --build` e rode a collection inteira, na ordem.\n\nO login aceita 10 requisições por minuto por IP: aguarde 1 minuto antes de rodar de novo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "rateLimitAttempts", "value": "0" }
+  ],
+  "item": [
+    {
+      "name": "Infra",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 e Healthy', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.eql('Healthy');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Documento OpenAPI v1",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/swagger/v1/swagger.json"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('acessível sem token e contém o login', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().paths).to.have.property('/v1/auth/token');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login - customer (ana)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"Ana@123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 com token Bearer', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.tokenType).to.eql('Bearer');",
+                  "    pm.expect(Date.parse(body.expiresAt)).to.be.above(Date.now());",
+                  "});",
+                  "",
+                  "pm.test('token de customer tem role e customer_id', () => {",
+                  "    const payload = pm.response.json().accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+                  "    const claims = JSON.parse(atob(payload));",
+                  "    pm.expect(claims.role).to.eql('Customer');",
+                  "    pm.expect(claims).to.have.property('customer_id');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - admin",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 com token de Admin', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const token = pm.response.json().accessToken;",
+                  "    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+                  "    const claims = JSON.parse(atob(payload));",
+                  "    pm.expect(claims.role).to.eql('Admin');",
+                  "    pm.expect(claims).to.not.have.property('customer_id');",
+                  "    pm.collectionVariables.set('accessToken', token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - senha errada",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"errada\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 com ProblemDetails', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.json().detail).to.eql('Usuário ou senha inválidos.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - usuário inexistente",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"ninguem\",\n  \"password\": \"Qualquer@123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 com a mesma mensagem da senha errada', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.json().detail).to.eql('Usuário ou senha inválidos.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - campos ausentes",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 com erros de username e password', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    const errors = pm.response.json().errors;",
+                  "    pm.expect(errors.username).to.include('O usuário não foi informado.');",
+                  "    pm.expect(errors.password).to.include('A senha não foi informada.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - senha acima de 128 caracteres",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"{{longPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.variables.set('longPassword', 'a'.repeat(129));"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 com erro de tamanho da senha', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors.password).to.include('A senha deve ter no máximo 128 caracteres.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - JSON malformado",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"username\": ", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rate limit",
+      "item": [
+        {
+          "name": "Login repetido até 429",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A repetição só acontece no Collection Runner (ou newman), não no botão Send.",
+                  "const attempts = Number(pm.collectionVariables.get('rateLimitAttempts')) + 1;",
+                  "",
+                  "if (pm.response.code !== 429 && attempts <= 10) {",
+                  "    pm.collectionVariables.set('rateLimitAttempts', String(attempts));",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "} else {",
+                  "    pm.collectionVariables.set('rateLimitAttempts', '0');",
+                  "    pm.test('429 com Retry-After após exceder o limite', () => {",
+                  "        pm.response.to.have.status(429);",
+                  "        pm.response.to.have.header('Retry-After');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

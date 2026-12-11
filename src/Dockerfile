@@ -7,8 +7,12 @@ WORKDIR /src
 COPY OrderService.sln ./
 COPY OrderService.Api/OrderService.Api.csproj OrderService.Api/
 COPY OrderService.Application/OrderService.Application.csproj OrderService.Application/
+COPY OrderService.Application.Tests/OrderService.Application.Tests.csproj OrderService.Application.Tests/
 COPY OrderService.Domain/OrderService.Domain.csproj OrderService.Domain/
-COPY OrderService.Infrastructure/OrderService.Infrastructure.csproj OrderService.Infrastructure/
+COPY OrderService.Domain.Tests/OrderService.Domain.Tests.csproj OrderService.Domain.Tests/
+COPY OrderService.Infrastructure.Data.Postgres/OrderService.Infrastructure.Data.Postgres.csproj OrderService.Infrastructure.Data.Postgres/
+COPY OrderService.Infrastructure.Data.Queries/OrderService.Infrastructure.Data.Queries.csproj OrderService.Infrastructure.Data.Queries/
+COPY OrderService.Infrastructure.Security/OrderService.Infrastructure.Security.csproj OrderService.Infrastructure.Security/
 COPY OrderService.ArchitectureTests/OrderService.ArchitectureTests.csproj OrderService.ArchitectureTests/
 COPY OrderService.IntegrationTests/OrderService.IntegrationTests.csproj OrderService.IntegrationTests/
 RUN dotnet restore OrderService.sln

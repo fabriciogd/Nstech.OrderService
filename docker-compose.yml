@@ -9,8 +9,33 @@ services:
       # Índices de Serilog:WriteTo no appsettings.json: 0 = Console, 1 = Seq.
       Serilog__WriteTo__0__Args__formatter: Serilog.Formatting.Compact.CompactJsonFormatter, Serilog.Formatting.Compact
       Serilog__WriteTo__1__Args__serverUrl: http://seq:5341
+      Postgres__Host: postgres
+      Postgres__Password: ${POSTGRES_PASSWORD:-order_service_dev}
+      Database__SeedOnStartup: "true"
+      # Chave apenas para desenvolvimento.
+      Jwt__Key: ${JWT_KEY:-order-service-dev-signing-key-not-for-production}
     depends_on:
-      - seq
+      postgres:
+        condition: service_healthy
+      seq:
+        condition: service_started
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: order_service
+      POSTGRES_USER: order_service
+      # Senha apenas para desenvolvimento; a porta fica presa ao localhost.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-order_service_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U order_service -d order_service"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   seq:
     image: datalust/seq:2024.3
@@ -25,4 +50,5 @@ services:
       - seq-data:/data
 
 volumes:
+  postgres-data:
   seq-data:

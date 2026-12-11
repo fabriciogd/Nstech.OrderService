@@ -1,13 +1,16 @@
 using System.Reflection;
 using NetArchTest.Rules;
 
-namespace OrderService.ArchitectureTests;
+namespace OrderService.ArchitectureTests.Layers;
 
 public class LayerDependencyTests
 {
     private const string Domain = "OrderService.Domain";
     private const string Application = "OrderService.Application";
     private const string Infrastructure = "OrderService.Infrastructure";
+    private const string Postgres = "OrderService.Infrastructure.Data.Postgres";
+    private const string Queries = "OrderService.Infrastructure.Data.Queries";
+    private const string Security = "OrderService.Infrastructure.Security";
     private const string Api = "OrderService.Api";
 
     private const string EntityFrameworkCore = "Microsoft.EntityFrameworkCore";
@@ -42,10 +45,25 @@ public class LayerDependencyTests
         AssertNoDependency(Application, EntityFrameworkCore, AspNetCore);
     }
 
-    [Fact]
-    public void Infrastructure_DoesNotDependOn_Api()
+    [Theory]
+    [InlineData(Postgres)]
+    [InlineData(Queries)]
+    [InlineData(Security)]
+    public void Infrastructure_DoesNotDependOn_Api(string project)
     {
-        AssertNoDependency(Infrastructure, Api);
+        AssertNoDependency(project, Api);
+    }
+
+    [Fact]
+    public void Postgres_DoesNotDependOn_OtherInfrastructure()
+    {
+        AssertNoDependency(Postgres, Queries, Security);
+    }
+
+    [Fact]
+    public void Security_DoesNotDependOn_Data()
+    {
+        AssertNoDependency(Security, Postgres, Queries, EntityFrameworkCore);
     }
 
     private static void AssertNoDependency(string layer, params string[] forbidden)

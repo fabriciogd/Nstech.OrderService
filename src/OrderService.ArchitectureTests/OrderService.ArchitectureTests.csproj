@@ -25,7 +25,9 @@
     <ProjectReference Include="..\OrderService.Api\OrderService.Api.csproj" />
     <ProjectReference Include="..\OrderService.Application\OrderService.Application.csproj" />
     <ProjectReference Include="..\OrderService.Domain\OrderService.Domain.csproj" />
-    <ProjectReference Include="..\OrderService.Infrastructure\OrderService.Infrastructure.csproj" />
+    <ProjectReference Include="..\OrderService.Infrastructure.Data.Postgres\OrderService.Infrastructure.Data.Postgres.csproj" />
+    <ProjectReference Include="..\OrderService.Infrastructure.Data.Queries\OrderService.Infrastructure.Data.Queries.csproj" />
+    <ProjectReference Include="..\OrderService.Infrastructure.Security\OrderService.Infrastructure.Security.csproj" />
   </ItemGroup>
 
 </Project>
