@@ -50,6 +50,15 @@ public sealed class LoggingBehaviorTests
         Assert.DoesNotContain("super-secret", Command.ToString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Handle_NotFound_LogsWarning()
+    {
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => HandleAsync(() => throw new NotFoundException("missing")));
+
+        Assert.Equal(LogLevel.Warning, _logger.LatestRecord.Level);
+    }
+
     private Task<LoginResponse> HandleAsync(RequestHandlerDelegate<LoginResponse> next) =>
         new LoggingBehavior<LoginCommand, LoginResponse>(_logger).Handle(Command, next, CancellationToken.None);
 }

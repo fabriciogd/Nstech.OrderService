@@ -280,6 +280,145 @@
       ]
     },
     {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "Listar produtos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v1/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 com a primeira página do catálogo', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.pageSize).to.eql(20);",
+                  "    pm.expect(body.totalCount).to.eql(10);",
+                  "    pm.expect(body.totalPages).to.eql(1);",
+                  "    pm.expect(body.items).to.have.lengthOf(10);",
+                  "    pm.expect(body.items[0]).to.have.all.keys('id', 'sku', 'name', 'unitPrice', 'currency', 'isActive', 'availableQuantity');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar produtos - segunda página",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v1/products?page=2&pageSize=4"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 com 4 itens de 10', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.items).to.have.lengthOf(4);",
+                  "    pm.expect(body.totalPages).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar produtos - pageSize acima de 100",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v1/products?pageSize=101"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 com erro de pageSize', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors.pageSize).to.include('O tamanho da página deve estar entre 1 e 100.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Produto por id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v1/products/b0000000-0000-0000-0000-000000000001"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 com o produto semeado', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.sku).to.eql('NOTE-14');",
+                  "    pm.expect(body.unitPrice).to.eql(4299.9);",
+                  "    pm.expect(body.currency).to.eql('BRL');",
+                  "    pm.expect(body.availableQuantity).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Produto inexistente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v1/products/00000000-0000-0000-0000-000000000000"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 com ProblemDetails', () => {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().detail).to.include('não encontrado');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar produtos - sem token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/v1/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Rate limit",
       "item": [
         {

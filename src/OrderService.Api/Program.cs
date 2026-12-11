@@ -4,7 +4,9 @@ using OrderService.Api.Logging;
 using OrderService.Api.RateLimiting;
 using OrderService.Api.Versioning;
 using OrderService.Application;
+using OrderService.Infrastructure.Caching;
 using OrderService.Infrastructure.Data.Postgres;
+using OrderService.Infrastructure.Data.Queries;
 using OrderService.Infrastructure.Security;
 using Serilog;
 
@@ -21,6 +23,8 @@ builder.Services.AddVersionedApi();
 builder.Services.AddApplication();
 builder.Services.AddHealthChecks();
 builder.Services.AddPostgres(builder.Configuration);
+builder.Services.AddQueries();
+builder.Services.AddCaching(builder.Configuration);
 builder.Services.AddSecurity(builder.Configuration);
 builder.Services.AddJwtAuthentication();
 builder.Services.AddPerIpRateLimiting(builder.Configuration);

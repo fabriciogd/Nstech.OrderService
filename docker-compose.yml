@@ -12,9 +12,12 @@ services:
       Postgres__Host: postgres
       Postgres__Password: ${POSTGRES_PASSWORD:-order_service_dev}
       Database__SeedOnStartup: "true"
+      Cache__ConnectionString: redis:6379
       # Chave apenas para desenvolvimento.
       Jwt__Key: ${JWT_KEY:-order-service-dev-signing-key-not-for-production}
     depends_on:
+      redis:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       seq:
@@ -33,6 +36,16 @@ services:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U order_service -d order_service"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10

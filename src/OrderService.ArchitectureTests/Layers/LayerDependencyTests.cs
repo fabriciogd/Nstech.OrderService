@@ -11,6 +11,7 @@ public class LayerDependencyTests
     private const string Postgres = "OrderService.Infrastructure.Data.Postgres";
     private const string Queries = "OrderService.Infrastructure.Data.Queries";
     private const string Security = "OrderService.Infrastructure.Security";
+    private const string Caching = "OrderService.Infrastructure.Caching";
     private const string Api = "OrderService.Api";
 
     private const string EntityFrameworkCore = "Microsoft.EntityFrameworkCore";
@@ -49,6 +50,7 @@ public class LayerDependencyTests
     [InlineData(Postgres)]
     [InlineData(Queries)]
     [InlineData(Security)]
+    [InlineData(Caching)]
     public void Infrastructure_DoesNotDependOn_Api(string project)
     {
         AssertNoDependency(project, Api);
@@ -57,13 +59,25 @@ public class LayerDependencyTests
     [Fact]
     public void Postgres_DoesNotDependOn_OtherInfrastructure()
     {
-        AssertNoDependency(Postgres, Queries, Security);
+        AssertNoDependency(Postgres, Queries, Security, Caching);
     }
 
     [Fact]
     public void Security_DoesNotDependOn_Data()
     {
         AssertNoDependency(Security, Postgres, Queries, EntityFrameworkCore);
+    }
+
+    [Fact]
+    public void Caching_DoesNotDependOn_Data()
+    {
+        AssertNoDependency(Caching, Postgres, Queries, Security, EntityFrameworkCore);
+    }
+
+    [Fact]
+    public void Application_DoesNotDependOn_CachingLibraries()
+    {
+        AssertNoDependency(Application, "Microsoft.Extensions.Caching", "StackExchange.Redis");
     }
 
     private static void AssertNoDependency(string layer, params string[] forbidden)

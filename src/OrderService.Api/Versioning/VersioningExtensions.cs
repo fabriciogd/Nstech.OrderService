@@ -58,6 +58,8 @@ public static class VersioningExtensions
                 Description = "Informe o token obtido em /v1/auth/token."
             });
             options.OperationFilter<BearerOperationFilter>();
+            // Sem isto, os parâmetros de query aparecem em PascalCase.
+            options.DescribeAllParametersInCamelCase();
 
             foreach (var description in provider.ApiVersionDescriptions)
             {

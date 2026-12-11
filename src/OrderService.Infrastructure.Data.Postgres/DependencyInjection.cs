@@ -28,6 +28,8 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<ISeeder, CustomerSeeder>();
         services.AddScoped<ISeeder, UserSeeder>();
+        services.AddScoped<ISeeder, ProductSeeder>();
+        services.AddScoped<ISeeder, StockSeeder>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<DatabaseSeeder>();
         services.AddScoped<DatabaseInitializer>();

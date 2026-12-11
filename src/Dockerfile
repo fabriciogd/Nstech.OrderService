@@ -10,6 +10,7 @@ COPY OrderService.Application/OrderService.Application.csproj OrderService.Appli
 COPY OrderService.Application.Tests/OrderService.Application.Tests.csproj OrderService.Application.Tests/
 COPY OrderService.Domain/OrderService.Domain.csproj OrderService.Domain/
 COPY OrderService.Domain.Tests/OrderService.Domain.Tests.csproj OrderService.Domain.Tests/
+COPY OrderService.Infrastructure.Caching/OrderService.Infrastructure.Caching.csproj OrderService.Infrastructure.Caching/
 COPY OrderService.Infrastructure.Data.Postgres/OrderService.Infrastructure.Data.Postgres.csproj OrderService.Infrastructure.Data.Postgres/
 COPY OrderService.Infrastructure.Data.Queries/OrderService.Infrastructure.Data.Queries.csproj OrderService.Infrastructure.Data.Queries/
 COPY OrderService.Infrastructure.Security/OrderService.Infrastructure.Security.csproj OrderService.Infrastructure.Security/

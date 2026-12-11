@@ -56,8 +56,8 @@ public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior
         }
         catch (Exception exception)
         {
-            // Erros esperados (entrada, regra de negócio, login) são aviso e não levam stack trace.
-            if (exception is ValidationException or DomainException or InvalidCredentialsException)
+            // Erros esperados (entrada, regra de negócio, login, inexistente) são aviso e não levam stack trace.
+            if (exception is ValidationException or DomainException or InvalidCredentialsException or NotFoundException)
             {
                 logger.LogWarning(LogTemplate.ErrorHandler, Handler, exception.Message);
             }

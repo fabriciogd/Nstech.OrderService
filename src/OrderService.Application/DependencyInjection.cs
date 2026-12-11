@@ -15,9 +15,10 @@ public static class DependencyInjection
         {
             configuration.RegisterServicesFromAssembly(assembly);
 
-            // A ordem importa: o log envolve a validação.
+            // A ordem importa: o log envolve a validação, e só requests válidos chegam ao cache.
             configuration.AddOpenBehavior(typeof(LoggingBehavior<,>));
             configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            configuration.AddOpenBehavior(typeof(CachingBehavior<,>));
         });
 
         return services;
