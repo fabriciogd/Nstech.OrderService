@@ -10,6 +10,7 @@ COPY OrderService.Application/OrderService.Application.csproj OrderService.Appli
 COPY OrderService.Domain/OrderService.Domain.csproj OrderService.Domain/
 COPY OrderService.Infrastructure/OrderService.Infrastructure.csproj OrderService.Infrastructure/
 COPY OrderService.ArchitectureTests/OrderService.ArchitectureTests.csproj OrderService.ArchitectureTests/
+COPY OrderService.IntegrationTests/OrderService.IntegrationTests.csproj OrderService.IntegrationTests/
 RUN dotnet restore OrderService.sln
 
 COPY . .

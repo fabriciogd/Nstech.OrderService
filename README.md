@@ -21,11 +21,22 @@ curl http://localhost:8080/health
 
 A resposta esperada é `Healthy`. Para encerrar: `docker compose down`.
 
+## Logs
+
+Com o compose no ar, o Seq fica em `http://localhost:8081`. Exemplos de filtros:
+
+```
+@Level = 'Error'
+StatusCode >= 400
+```
+
 ## Rodar localmente
 
 ```bash
 dotnet run --project src/OrderService.Api
 ```
+
+Para enviar os logs ao Seq fora do compose, suba-o com `docker compose up -d seq`.
 
 ## Testes
 
