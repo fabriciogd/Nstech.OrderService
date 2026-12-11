@@ -32,7 +32,7 @@ public sealed class AuthTests(IntegrationFixture fixture) : IAsyncLifetime
     {
         using var client = fixture.Factory.CreateClient();
 
-        var response = await client.PostAsJsonAsync(Route, new { username = "Ana", password = "Ana@123" });
+        var response = await client.PostAsJsonAsync(Route, new { username = "ana", password = "Ana@123" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(["1.0"], response.Headers.GetValues("api-supported-versions"));
@@ -44,6 +44,7 @@ public sealed class AuthTests(IntegrationFixture fixture) : IAsyncLifetime
     [Theory]
     [InlineData("ana", "wrong")]
     [InlineData("ghost", "Ana@123")]
+    [InlineData("Ana", "Ana@123")]
     public async Task Token_InvalidCredentials_ReturnsUnauthorized(string username, string password)
     {
         using var client = fixture.Factory.CreateClient();

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
 using OrderService.Domain.Entities;
+using OrderService.Domain.ValueObjects;
 using OrderService.Infrastructure.Security;
 
 namespace OrderService.IntegrationTests.Security;
@@ -15,7 +16,7 @@ public sealed class JwtTokenServiceTests
     public void Create_CustomerUser_IssuesClaimsAndExpiration()
     {
         var customerId = Guid.NewGuid();
-        var user = User.CreateCustomer(Guid.NewGuid(), "ana", "hash", customerId, Now);
+        var user = User.CreateCustomer(Guid.NewGuid(), Username.Create("ana"), PasswordHash.Create("hash"), customerId, Now);
         var options = Options.Create(new JwtOptions
         {
             Issuer = "issuer",

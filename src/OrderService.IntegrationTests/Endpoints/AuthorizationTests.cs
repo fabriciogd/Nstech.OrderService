@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using OrderService.Domain.Entities;
+using OrderService.Domain.ValueObjects;
 using OrderService.Domain.Resources;
 using OrderService.Infrastructure.Security;
 using OrderService.IntegrationTests.Fixtures;
@@ -97,7 +98,7 @@ public sealed class AuthorizationTests(IntegrationFixture fixture)
     }
 
     private static User CreateUser() =>
-        User.CreateCustomer(Guid.NewGuid(), "ana", "hash", Guid.NewGuid(), DateTimeOffset.UtcNow);
+        User.CreateCustomer(Guid.NewGuid(), Username.Create("ana"), PasswordHash.Create("hash"), Guid.NewGuid(), DateTimeOffset.UtcNow);
 
     private HttpClient CreateClient(User user, TimeProvider timeProvider, string? key = null)
     {

@@ -178,6 +178,30 @@
           ]
         },
         {
+          "name": "Login - username com grafia diferente",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"Ana\",\n  \"password\": \"Ana@123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/v1/auth/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 porque o username é comparado exatamente', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.json().detail).to.eql('Usuário ou senha inválidos.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Login - campos ausentes",
           "request": {
             "auth": { "type": "noauth" },

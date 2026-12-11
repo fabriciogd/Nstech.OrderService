@@ -1,6 +1,6 @@
 using FluentValidation;
-using OrderService.Domain.Entities;
 using OrderService.Domain.Resources;
+using OrderService.Domain.ValueObjects;
 
 namespace OrderService.Application.Features.V1.Auth.Login;
 
@@ -14,8 +14,8 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
         RuleFor(command => command.Username)
             .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(Message.UsernameRequired)
-            .MaximumLength(User.UsernameMaxLength)
-            .WithMessage(string.Format(Message.UsernameTooLong, User.UsernameMaxLength));
+            .MaximumLength(Username.MaxLength)
+            .WithMessage(string.Format(Message.UsernameTooLong, Username.MaxLength));
 
         RuleFor(command => command.Password)
             .Cascade(CascadeMode.Stop)

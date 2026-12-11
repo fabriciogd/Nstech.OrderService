@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OrderService.Application.Abstractions;
 using OrderService.Domain.Entities;
+using OrderService.Domain.ValueObjects;
 using OrderService.Infrastructure.Data.Postgres.Context;
 
 namespace OrderService.Infrastructure.Data.Postgres.Seeds;
@@ -19,7 +20,11 @@ internal sealed class UserSeeder(IPasswordHasher passwordHasher, TimeProvider ti
 
         if (!existing.Contains(SeedIds.Users.Admin))
         {
-            context.Users.Add(User.CreateAdmin(SeedIds.Users.Admin, "admin", passwordHasher.Hash("Admin@123"), now));
+            context.Users.Add(User.CreateAdmin(
+                SeedIds.Users.Admin,
+                Username.Create("admin"),
+                PasswordHash.Create(passwordHasher.Hash("Admin@123")),
+                now));
         }
 
         AddCustomer(SeedIds.Users.Ana, "ana", "Ana@123", SeedIds.Customers.Ana);
@@ -30,7 +35,12 @@ internal sealed class UserSeeder(IPasswordHasher passwordHasher, TimeProvider ti
         {
             if (!existing.Contains(id))
             {
-                context.Users.Add(User.CreateCustomer(id, username, passwordHasher.Hash(password), customerId, now));
+                context.Users.Add(User.CreateCustomer(
+                    id,
+                    Username.Create(username),
+                    PasswordHash.Create(passwordHasher.Hash(password)),
+                    customerId,
+                    now));
             }
         }
     }

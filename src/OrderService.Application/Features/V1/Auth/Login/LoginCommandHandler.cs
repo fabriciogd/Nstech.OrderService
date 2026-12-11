@@ -2,8 +2,8 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using OrderService.Application.Abstractions;
 using OrderService.Application.Exceptions;
-using OrderService.Domain.Entities;
 using OrderService.Domain.Resources;
+using OrderService.Domain.ValueObjects;
 
 namespace OrderService.Application.Features.V1.Auth.Login;
 
@@ -18,20 +18,13 @@ public sealed class LoginCommandHandler(
 
     public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var username = User.NormalizeUsername(request.Username);
-        var user = await users.GetByUsernameAsync(username, cancellationToken);
+        var user = await users.GetByUsernameAsync(Username.Create(request.Username), cancellationToken);
 
-        if (user is null)
-        {
-            // Gasta o mesmo trabalho de uma verificação, para o tempo de resposta não revelar se o usuário existe.
-            passwordHasher.Hash(request.Password);
-        }
-
-        if (user is null || !passwordHasher.Verify(user.PasswordHash, request.Password))
+        if (user is null || !passwordHasher.Verify(user.PasswordHash.Value, request.Password))
         {
             logger.LogWarning(
                 LogTemplate.TraceHandler,
-                string.Format(Message.LoginFailed, username),
+                string.Format(Message.LoginFailed, request.Username),
                 Handler,
                 nameof(Handle));
 

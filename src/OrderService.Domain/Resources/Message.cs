@@ -13,6 +13,7 @@ public static class Message
     public const string UsernameRequired = "O usuário não foi informado.";
     public const string UsernameTooLong = "O usuário deve ter no máximo {0} caracteres.";
     public const string PasswordHashRequired = "O hash da senha não foi informado.";
+    public const string PasswordHashTooLong = "O hash da senha deve ter no máximo {0} caracteres.";
     public const string UserCustomerRequired = "O cliente do usuário não foi informado.";
 
     // Autenticação

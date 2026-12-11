@@ -62,13 +62,13 @@ public sealed class DatabaseTests(IntegrationFixture fixture) : IAsyncLifetime
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        var users = await context.Users.ToDictionaryAsync(user => user.Username);
+        var users = await context.Users.ToDictionaryAsync(user => user.Username.Value);
 
         Assert.Equal(["admin", "ana", "bruno", "carla"], users.Keys.Order());
         Assert.Equal(UserRole.Admin, users["admin"].Role);
         Assert.Equal(SeedIds.Customers.Ana, users["ana"].CustomerId);
-        Assert.True(hasher.Verify(users["admin"].PasswordHash, "Admin@123"));
-        Assert.True(hasher.Verify(users["ana"].PasswordHash, "Ana@123"));
+        Assert.True(hasher.Verify(users["admin"].PasswordHash.Value, "Admin@123"));
+        Assert.True(hasher.Verify(users["ana"].PasswordHash.Value, "Ana@123"));
     }
 
     private async Task SeedAsync()

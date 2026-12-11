@@ -1,9 +1,10 @@
 using OrderService.Domain.Entities;
+using OrderService.Domain.ValueObjects;
 
 namespace OrderService.Application.Abstractions;
 
 public interface IUserRepository
 {
-    /// <summary>O nome de usuário deve chegar normalizado (<see cref="User.NormalizeUsername"/>).</summary>
-    Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken);
+    /// <summary>Comparação exata: o nome de usuário é gravado como foi informado.</summary>
+    Task<User?> GetByUsernameAsync(Username username, CancellationToken cancellationToken);
 }
