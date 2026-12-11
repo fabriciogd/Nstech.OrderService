@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Application.Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Infrastructure.Security", "OrderService.Infrastructure.Security\OrderService.Infrastructure.Security.csproj", "{ADBC06A0-3211-4EB3-BF50-0CCFB73E29DD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderService.Infrastructure.Caching", "OrderService.Infrastructure.Caching\OrderService.Infrastructure.Caching.csproj", "{288466FC-EB02-4DED-98D9-869573096694}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -153,6 +155,18 @@ Global
 		{ADBC06A0-3211-4EB3-BF50-0CCFB73E29DD}.Release|x64.Build.0 = Release|Any CPU
 		{ADBC06A0-3211-4EB3-BF50-0CCFB73E29DD}.Release|x86.ActiveCfg = Release|Any CPU
 		{ADBC06A0-3211-4EB3-BF50-0CCFB73E29DD}.Release|x86.Build.0 = Release|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Debug|x64.Build.0 = Debug|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Debug|x86.Build.0 = Debug|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Release|Any CPU.Build.0 = Release|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Release|x64.ActiveCfg = Release|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Release|x64.Build.0 = Release|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Release|x86.ActiveCfg = Release|Any CPU
+		{288466FC-EB02-4DED-98D9-869573096694}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

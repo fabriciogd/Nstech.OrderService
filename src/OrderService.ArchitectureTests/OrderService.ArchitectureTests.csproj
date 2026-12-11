@@ -28,6 +28,7 @@
     <ProjectReference Include="..\OrderService.Infrastructure.Data.Postgres\OrderService.Infrastructure.Data.Postgres.csproj" />
     <ProjectReference Include="..\OrderService.Infrastructure.Data.Queries\OrderService.Infrastructure.Data.Queries.csproj" />
     <ProjectReference Include="..\OrderService.Infrastructure.Security\OrderService.Infrastructure.Security.csproj" />
+    <ProjectReference Include="..\OrderService.Infrastructure.Caching\OrderService.Infrastructure.Caching.csproj" />
   </ItemGroup>
 
 </Project>

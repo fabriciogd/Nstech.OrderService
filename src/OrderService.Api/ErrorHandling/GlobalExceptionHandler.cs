@@ -28,6 +28,11 @@ internal sealed class GlobalExceptionHandler(
                 Status = StatusCodes.Status401Unauthorized,
                 Detail = exception.Message
             },
+            NotFoundException => new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Detail = exception.Message
+            },
             _ => null
         };
 
