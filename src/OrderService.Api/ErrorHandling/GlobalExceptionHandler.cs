@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using OrderService.Application.Exceptions;
+using OrderService.Domain.Common;
 using OrderService.Domain.Resources;
 
 namespace OrderService.Api.ErrorHandling;
@@ -31,6 +32,11 @@ internal sealed class GlobalExceptionHandler(
             NotFoundException => new ProblemDetails
             {
                 Status = StatusCodes.Status404NotFound,
+                Detail = exception.Message
+            },
+            DomainException => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
                 Detail = exception.Message
             },
             _ => null

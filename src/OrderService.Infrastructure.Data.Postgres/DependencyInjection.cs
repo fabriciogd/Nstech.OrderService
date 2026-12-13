@@ -30,7 +30,13 @@ public static class DependencyInjection
         services.AddScoped<ISeeder, UserSeeder>();
         services.AddScoped<ISeeder, ProductSeeder>();
         services.AddScoped<ISeeder, StockSeeder>();
+        services.AddScoped<ISeeder, OrderSeeder>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IStockRepository, StockRepository>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<DatabaseSeeder>();
         services.AddScoped<DatabaseInitializer>();
 

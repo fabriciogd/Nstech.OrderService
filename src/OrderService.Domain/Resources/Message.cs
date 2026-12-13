@@ -31,6 +31,31 @@ public static class Message
     public const string InvalidQuantity = "A quantidade deve ser maior que zero.";
     public const string InsufficientStock = "Estoque insuficiente para o produto {0}: solicitado {1}, disponível {2}.";
 
+    // Pedidos
+    public const string OrderIdRequired = "O identificador do pedido não foi informado.";
+    public const string OrderWithoutItems = "O pedido deve ter ao menos um item.";
+    public const string OrderMixedCurrencies = "Todos os itens do pedido devem estar na mesma moeda.";
+    public const string OrderConflictingPrices = "O produto {0} aparece no pedido com preços diferentes.";
+    public const string OrderQuantityOverflow = "A quantidade do item excede o limite permitido.";
+    public const string OrderCustomerRequired = "O cliente do pedido não foi informado.";
+    public const string OrderCustomerNotAllowed = "O usuário não está associado a um cliente.";
+    public const string OrderItemsRequired = "Informe ao menos um item.";
+    public const string OrderItemsTooMany = "O pedido deve ter no máximo {0} itens.";
+    public const string OrderPlaced = "Pedido {0} criado para o cliente {1}.";
+    public const string OrderConfirmed = "Pedido {0} confirmado e estoque baixado.";
+    public const string OrderCanceled = "Pedido {0} cancelado.";
+    public const string OrderCanceledStockReleased = "Pedido {0} cancelado e estoque devolvido.";
+    public const string OrderCanceledCannotConfirm = "O pedido {0} está cancelado e não pode ser confirmado.";
+    public const string ProductInactive = "O produto {0} está inativo.";
+    public const string CustomerNotFound = "Cliente {0} não encontrado.";
+    public const string OrderNotFound = "Pedido {0} não encontrado.";
+    public const string OrderStatusInvalid = "O estado do pedido é inválido.";
+    public const string InvalidDateRange = "A data final deve ser igual ou posterior à data inicial.";
+
+    // Concorrência
+    public const string ConcurrencyConflict = "O recurso foi alterado por outra requisição. Tente novamente.";
+    public const string ConcurrencyRetry = "Conflito de concorrência, tentativa {0} de {1} falhou; reexecutando.";
+
     // Paginação
     public const string InvalidPage = "A página deve ser maior ou igual a 1.";
     public const string InvalidPageSize = "O tamanho da página deve estar entre 1 e {0}.";

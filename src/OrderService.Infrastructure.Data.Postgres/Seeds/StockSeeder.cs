@@ -12,6 +12,7 @@ internal sealed class StockSeeder(TimeProvider timeProvider) : ISeeder
     {
         var now = timeProvider.GetUtcNow();
 
+        // Os saldos já descontam os pedidos Confirmed do OrderSeeder (SSD: 80 - 2); o pedido Canceled devolveu o seu.
         // Inclui um produto sem saldo (Webcam) e um com saldo baixo (Notebook), para exercitar as regras.
         Stock[] stocks =
         [
@@ -22,7 +23,7 @@ internal sealed class StockSeeder(TimeProvider timeProvider) : ISeeder
             Stock.Create(SeedIds.Products.Headset, 40, now),
             Stock.Create(SeedIds.Products.Webcam, 0, now),
             Stock.Create(SeedIds.Products.Dock, 18, now),
-            Stock.Create(SeedIds.Products.Ssd, 80, now),
+            Stock.Create(SeedIds.Products.Ssd, 78, now),
             Stock.Create(SeedIds.Products.Chair, 12, now),
             Stock.Create(SeedIds.Products.Printer, 5, now)
         ];

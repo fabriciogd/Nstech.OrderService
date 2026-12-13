@@ -31,4 +31,13 @@ public static class SeedIds
         public static readonly Guid Chair = new("b0000000-0000-0000-0000-000000000009");
         public static readonly Guid Printer = new("b0000000-0000-0000-0000-000000000010");
     }
+
+    public static class Orders
+    {
+        public static readonly Guid Ana = new("d0000000-0000-0000-0000-000000000001");
+        public static readonly Guid Bruno = new("d0000000-0000-0000-0000-000000000002");
+        public static readonly Guid Carla = new("d0000000-0000-0000-0000-000000000003");
+        public static readonly Guid BrunoConfirmed = new("d0000000-0000-0000-0000-000000000004");
+        public static readonly Guid CarlaCanceled = new("d0000000-0000-0000-0000-000000000005");
+    }
 }

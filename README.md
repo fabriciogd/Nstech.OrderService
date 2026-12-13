@@ -67,6 +67,54 @@ A listagem é cacheada por 10 minutos, por página; a busca por id vai sempre ao
 
 Com `Cache__ConnectionString` preenchida (no compose, `redis:6379`) o cache fica no Redis; vazia, fica na memória da API. Se o Redis cair, a listagem continua respondendo a partir do banco e `/health` responde `Degraded`.
 
+## Pedidos
+
+`POST /v1/orders` cria um pedido em estado `Placed` e responde 201 com o cabeçalho `Location` (`/v1/orders/{id}`).
+
+```bash
+curl -X POST http://localhost:8080/v1/orders -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json"   -d '{"items":[{"productId":"b0000000-0000-0000-0000-000000000003","quantity":2}]}'
+```
+
+- O cliente do pedido vem do token (`customer_id`). Um administrador não tem cliente e precisa informar `customerId` no corpo; um cliente que o informe é ignorado.
+- Itens do mesmo produto são somados. O preço do produto é gravado no item (retrato do momento da compra).
+- 400: corpo inválido (sem itens, quantidade menor que 1, mais de 100 itens, administrador sem `customerId`). 404: produto ou cliente inexistente. 409: produto inativo ou estoque insuficiente.
+- O estoque é apenas validado: a baixa acontece na confirmação do pedido.
+
+### Confirmar pedido
+
+`POST /v1/orders/{id}/confirm` confirma o pedido (`Placed` → `Confirmed`) e baixa o estoque de cada item, tudo numa única gravação: se algum item não tiver saldo, nada muda.
+
+```bash
+curl -X POST http://localhost:8080/v1/orders/<id>/confirm -H "Authorization: Bearer <accessToken>"
+```
+
+- Responde 200 com o pedido. Confirmar de novo um pedido já `Confirmed` também responde 200 e não baixa o estoque outra vez.
+- 404: pedido inexistente ou de outro cliente (um administrador confirma o de qualquer cliente). 409: pedido cancelado ou estoque insuficiente no momento da confirmação.
+
+### Cancelar pedido
+
+`POST /v1/orders/{id}/cancel` cancela o pedido. Se ele estava `Confirmed`, o estoque dos itens é devolvido na mesma gravação; se estava `Placed`, o estoque não muda.
+
+```bash
+curl -X POST http://localhost:8080/v1/orders/<id>/cancel -H "Authorization: Bearer <accessToken>"
+```
+
+- Responde 200 com o pedido. Cancelar de novo um pedido já `Canceled` também responde 200 e não devolve o estoque outra vez. Depois de cancelado, o pedido não pode ser confirmado (409).
+- 404: pedido inexistente ou de outro cliente (um administrador cancela o de qualquer cliente).
+
+### Consultar pedidos
+
+- `GET /v1/orders/{id}` devolve o pedido com seus itens (preço de cada item é o do momento da compra).
+- `GET /v1/orders` lista do mais recente ao mais antigo, com `items` (sem as linhas, só `itemCount`), `page`, `pageSize`, `totalCount` e `totalPages`. Filtros opcionais: `customerId`, `status` (`Placed`, `Confirmed`, `Canceled`), `from` e `to` (data de criação, inclusive, ISO 8601). `page` começa em 1 e `pageSize` vai de 1 a 100 (padrão 20).
+- Um cliente só enxerga os próprios pedidos: na listagem o filtro `customerId` é ignorado, e pedido de outro cliente responde 404 (igual a um inexistente). Um administrador vê e filtra todos.
+- 400: `page`/`pageSize` fora do limite, `status` desconhecido ou `to` anterior a `from`.
+
+```bash
+curl "http://localhost:8080/v1/orders?status=Placed&from=2026-12-01T00:00:00Z" -H "Authorization: Bearer <accessToken>"
+```
+
+Com o seed há um pedido `Placed` para cada cliente (ids `d0000000-0000-0000-0000-00000000000{1,2,3}`).
+
 ## Migrations
 
 Para criar uma migration, a partir da pasta `src/`:
