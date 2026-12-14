@@ -57,7 +57,7 @@ public static class Message
     public const string ConcurrencyRetry = "Conflito de concorrência, tentativa {0} de {1} falhou; reexecutando.";
 
     // Paginação
-    public const string InvalidPage = "A página deve ser maior ou igual a 1.";
+    public const string InvalidPage = "A página deve estar entre 1 e {0}.";
     public const string InvalidPageSize = "O tamanho da página deve estar entre 1 e {0}.";
 
     // Valores monetários

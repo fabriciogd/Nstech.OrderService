@@ -17,8 +17,8 @@ internal sealed class ListProductCatalogQueryHandler(AppDbContext context)
     {
         var totalCount = await context.Products.CountAsync(cancellationToken);
 
-        // Em long: uma página muito alta estouraria o int e viraria um deslocamento negativo.
-        var offset = (request.Page - 1L) * request.PageSize;
+        // Cabe em int: o validator limita a página a ListProductsQuery.MaxPage.
+        var offset = (request.Page - 1) * request.PageSize;
 
         var items = offset < totalCount
             ? await context.Products
@@ -26,7 +26,7 @@ internal sealed class ListProductCatalogQueryHandler(AppDbContext context)
                 // O id desempata nomes iguais e mantém as páginas estáveis.
                 .OrderBy(product => product.Name)
                 .ThenBy(product => product.Id)
-                .Skip((int)offset)
+                .Skip(offset)
                 .Take(request.PageSize)
                 .ProjectToCatalogResponse()
                 .ToListAsync(cancellationToken)

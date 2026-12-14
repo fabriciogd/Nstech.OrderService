@@ -22,8 +22,14 @@ public sealed class ListOrdersQueryValidatorTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
+    [InlineData(ListOrdersQuery.MaxPage + 1)]
     public void Validate_InvalidPage_Fails(int page) =>
         _validator.TestValidate(new ListOrdersQuery(Page: page)).ShouldHaveValidationErrorFor(q => q.Page);
+
+    [Fact]
+    public void Validate_MaxPageWithMaxPageSize_Passes() =>
+        _validator.TestValidate(new ListOrdersQuery(Page: ListOrdersQuery.MaxPage, PageSize: ListOrdersQuery.MaxPageSize))
+            .ShouldNotHaveAnyValidationErrors();
 
     [Theory]
     [InlineData(0)]
