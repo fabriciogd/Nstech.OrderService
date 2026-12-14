@@ -68,7 +68,7 @@ public sealed class ProductsTests(IntegrationFixture fixture) : IAsyncLifetime
 
     [Theory]
     [InlineData("page=3&pageSize=2")]
-    [InlineData("page=2147483647&pageSize=100")]
+    [InlineData("page=21474836&pageSize=100")]
     public async Task List_PageBeyondTheEnd_ReturnsEmptyItems(string query)
     {
         using var client = CreateClient();
@@ -81,6 +81,7 @@ public sealed class ProductsTests(IntegrationFixture fixture) : IAsyncLifetime
 
     [Theory]
     [InlineData("page=0", "page")]
+    [InlineData("page=21474837", "page")]
     [InlineData("pageSize=0", "pageSize")]
     [InlineData("pageSize=101", "pageSize")]
     public async Task List_InvalidPagination_ReturnsBadRequest(string query, string field)
